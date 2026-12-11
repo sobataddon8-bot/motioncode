@@ -9,6 +9,7 @@ object Exporter {
         "5K" to (5120 to 2880), "6K" to (6144 to 3456), "7K" to (7168 to 4032), "8K" to (7680 to 4320)
     )
 
+    /** Cari encoder HW/SW di device ini yang sanggup ukuran w x h. */
     fun pickMime(w: Int, h: Int): String? = listOf(MediaFormat.MIMETYPE_VIDEO_AVC, MediaFormat.MIMETYPE_VIDEO_HEVC).firstOrNull { mime ->
         MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { i ->
             i.isEncoder && mime in i.supportedTypes &&
@@ -42,7 +43,7 @@ object Exporter {
                     i >= 0 -> {
                         if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) info.size = 0
                         if (info.size > 0 && started) {
-                            info.presentationTimeUs = written * 1_000_000L / fps
+                            info.presentationTimeUs = written * 1_000_000L / fps  // timestamp deterministik
                             muxer.writeSampleData(track, codec.getOutputBuffer(i)!!, info); written++
                         }
                         codec.releaseOutputBuffer(i, false)
